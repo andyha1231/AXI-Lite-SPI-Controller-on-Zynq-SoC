@@ -1,0 +1,99 @@
+#include <stdio.h>
+#include "xparameters.h"
+#include "xil_io.h"
+#include "xil_printf.h"
+#include "sleep.h"
+
+/* * -------------------------------------------------------------------------
+ * BASE ADDRESS DEFINITION
+ * -------------------------------------------------------------------------
+ * IMPORTANT: Open your 'xparameters.h' file and verify this macro name.
+ * It might be named something slightly different depending on what you
+ * named your IP in the Vivado Block Design. It usually looks like:
+ * XPAR_[YOUR_IP_NAME]_0_S00_AXI_BASEADDR
+ */
+#define XPAR_SPI_CONTROLLER_V1_0_0_S00_AXI_BASEADDR 0x43C00000
+#define XPAR_SPI_CONTROLLER_V1_0_0_S00_AXI_HIGHADDR 0x43C0FFFF
+#define SPI_BASE_ADDR XPAR_SPI_CONTROLLER_V1_0_0_BASEADDR
+/* * -------------------------------------------------------------------------
+ * REGISTER OFFSETS
+ * (Matching your exact Verilog memory map)
+ * -------------------------------------------------------------------------
+ */
+#define REG_ID      0x00 // Should read 0x52000006
+#define REG_CTRL    0x04 // Bit 0: sw_rst
+#define REG_SPI_CMD 0x08 // Bit 1: spi_en, Bit 0: start
+#define REG_STATUS  0x0C // Bit 1: done_latched, Bit 0: busy
+#define REG_TX_DATA 0x10 // 16-bit transmit data
+#define REG_RX_DATA 0x14 // 16-bit receive data
+#define REG_CLK_DIV 0x18 // 8-bit clock divider
+
+// Helper macros for reading and writing to your AXI IP
+#define SPI_WriteReg(Offset, Data) Xil_Out32(SPI_BASE_ADDR + (Offset), (Data))
+#define SPI_ReadReg(Offset)        Xil_In32(SPI_BASE_ADDR + (Offset))
+
+int main() {
+    u32 device_id;
+    u32 rx_raw;
+    u8  light_value;
+
+    xil_printf("\r\n--- PMOD ALS SPI Controller Test ---\r\n");
+
+    // 1. Verify the Hardware ID
+    // This proves the CPU can successfully talk to your Verilog logic
+    device_id = SPI_ReadReg(REG_ID);
+    if (device_id == 0x52000006) {
+        xil_printf("SUCCESS: Found SPI Controller (ID: 0x%08X)\r\n", device_id);
+    } else {
+        xil_printf("ERROR: Controller not found. Read ID: 0x%08X\r\n", device_id);
+        return -1; // Halt execution
+    }
+
+    // 2. Software Reset
+    xil_printf("Resetting SPI Hardware...\r\n");
+    SPI_WriteReg(REG_CTRL, 0x01);
+    usleep(1000); // Wait 1ms for reset to settle
+
+    // 3. Configure the SPI Controller
+    // For a 50MHz AXI Clock, a divider of 20 (0x14) gives a safe, slow SPI clock
+    SPI_WriteReg(REG_CLK_DIV, 0x14);
+
+    // Enable the SPI module (spi_en = 1, start = 0 -> 0x02)
+    SPI_WriteReg(REG_SPI_CMD, 0x02);
+    xil_printf("SPI Enabled. Starting Sensor Loop...\r\n\n");
+
+    // 4. Main Infinite Loop to read the sensor
+    while (1) {
+        // A. Write Dummy TX Data
+        // The ALS is a read-only sensor, it doesn't care what we send on MOSI.
+        SPI_WriteReg(REG_TX_DATA, 0x0000);
+
+        // B. Start the Transaction
+        // We write 0x03 to set both spi_en (Bit 1) and start (Bit 0)
+        SPI_WriteReg(REG_SPI_CMD, 0x03);
+
+        // C. Poll the Status Register
+        // Your Verilog has 'busy' at Bit 0. We wait here while it equals 1.
+        while ((SPI_ReadReg(REG_STATUS) & 0x01) == 1) {
+            // Spinning/waiting for hardware to finish the 16 clocks
+        }
+
+        // Note: Reading the status register also clears your 'done_latched' bit
+        // thanks to the smart logic you added to your Verilog read block!
+
+        // D. Read the Raw RX Data
+        rx_raw = SPI_ReadReg(REG_RX_DATA);
+
+        // E. Format the Data
+        // Remove 4 trailing zeros and isolate the 8 data bits
+        light_value = (rx_raw >> 4) & 0xFF;
+
+        // F. Print to Terminal
+        xil_printf("Raw Hex: 0x%04X | Light Value: %3d / 255\r\n", rx_raw, light_value);
+
+        // G. Wait half a second before reading again
+        usleep(500000);
+    }
+
+    return 0;
+}

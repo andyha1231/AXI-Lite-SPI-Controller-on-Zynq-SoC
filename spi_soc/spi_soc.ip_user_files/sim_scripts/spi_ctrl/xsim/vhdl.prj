@@ -1,0 +1,5 @@
+vhdl xil_defaultlib  \
+"../../../bd/spi_ctrl/ip/spi_ctrl_rst_ps7_0_50M_0/sim/spi_ctrl_rst_ps7_0_50M_0.vhd" \
+
+# Do not sort compile order
+nosort

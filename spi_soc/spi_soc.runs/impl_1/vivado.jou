@@ -1,0 +1,14 @@
+#-----------------------------------------------------------
+# Vivado v2023.1 (64-bit)
+# SW Build 3865809 on Sun May  7 15:05:29 MDT 2023
+# IP Build 3864474 on Sun May  7 20:36:21 MDT 2023
+# SharedData Build 3865790 on Sun May 07 13:33:03 MDT 2023
+# Start of session at: Sun Apr 19 00:41:40 2026
+# Process ID: 28516
+# Current directory: C:/Users/khuon/Desktop/ECE520/lab6/spi_soc/spi_soc.runs/impl_1
+# Command line: vivado.exe -log spi_ctrl_wrapper.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source spi_ctrl_wrapper.tcl -notrace
+# Log file: C:/Users/khuon/Desktop/ECE520/lab6/spi_soc/spi_soc.runs/impl_1/spi_ctrl_wrapper.vdi
+# Journal file: C:/Users/khuon/Desktop/ECE520/lab6/spi_soc/spi_soc.runs/impl_1\vivado.jou
+# Running On: DESKTOP-DMFR11Q, OS: Windows, CPU Frequency: 3878 MHz, CPU Physical cores: 20, Host memory: 33693 MB
+#-----------------------------------------------------------
+source spi_ctrl_wrapper.tcl -notrace

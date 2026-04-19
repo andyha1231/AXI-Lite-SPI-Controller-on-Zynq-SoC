@@ -1,0 +1,90 @@
+#include <stdio.h>
+#include "xil_printf.h"
+#include "xparameters.h"
+#include "xil_io.h"
+#include "sleep.h"
+
+// --- Lab 6 Required Definitions ---
+#define SPI_CTRL_BASE    0x43C00000
+#define FPGA_REV_REG     0x00
+#define SW_RST_REG       0x04
+#define SPI_CTRL_REG     0x08
+#define SPI_STATUS_REG   0x0C
+#define SPI_TX_REG       0x10
+#define SPI_RX_REG       0x14
+#define SPI_CLK_DIV_REG  0x18
+
+// Helper Macros
+#define SPI_WriteReg(Offset, Data) Xil_Out32(SPI_CTRL_BASE + (Offset), (Data))
+#define SPI_ReadReg(Offset)        Xil_In32(SPI_CTRL_BASE + (Offset))
+
+// Function Prototypes
+void perform_single_read(u16 *raw_data, u8 *light_val);
+
+int main() {
+    u16 raw_rx;
+    u8 light_level;
+    u32 device_id;
+
+    xil_printf("--- PMOD ALS Constant Read Mode ---\r\n");
+    xil_printf("Developer: Andy Ha\r\n");
+
+    // 1. Verify AXI Bus Functionality
+    device_id = SPI_ReadReg(FPGA_REV_REG);
+    if (device_id != 0x52000006) {
+        xil_printf("Error: Invalid FPGA Revision ID: 0x%08X\r\n", device_id);
+        return -1;
+    }
+
+    // 2. Initial Hardware Setup
+    // Initiate software reset
+    SPI_WriteReg(SW_RST_REG, 0x01);
+    usleep(1000);
+
+    // Set Clock Divider (0x18 = 24 for 1 MHz SCLK from 50 MHz sys_clk)
+    SPI_WriteReg(SPI_CLK_DIV_REG, 0x18);
+
+    // Enable SPI Controller (SPI_EN = 1)
+    SPI_WriteReg(SPI_CTRL_REG, 0x02);
+
+    xil_printf("Starting constant acquisition...\r\n\n");
+
+    // 3. Constant Read Loop
+    while (1) {
+        perform_single_read(&raw_rx, &light_level);
+
+        // Display results to the terminal
+        xil_printf("Raw: 0x%04X | Light Level: %3d / 255\r\n", raw_rx, light_level);
+
+        // Delay between reads to make terminal readable (approx. 200ms)
+        usleep(1000000);
+    }
+
+    return 0;
+}
+
+/**
+ * Performs the SPI transaction sequence required by Lab 6
+ */
+void perform_single_read(u16 *raw_data, u8 *light_val) {
+    // Write dummy data to TX register (ALS ignores MOSI)
+    SPI_WriteReg(SPI_TX_REG, 0x0000);
+
+    // Assert START (Bit 0) and maintain SPI_EN (Bit 1) (Write 0x03)
+    SPI_WriteReg(SPI_CTRL_REG, 0x03);
+
+    // Tiny delay to ensure FPGA logic raises BUSY flag
+    usleep(1);
+
+    // Poll BUSY (Bit 0 of SPI_STATUS_REG) until it clears
+    while ((SPI_ReadReg(SPI_STATUS_REG) & 0x01) == 1) {
+        // Wait for hardware to finish 16-bit transfer
+    }
+
+    // Read captured 16-bit frame from RX register
+    *raw_data = (u16)SPI_ReadReg(SPI_RX_REG);
+
+    // Extract 8-bit light value (bits 12 to 5)
+    // Formula: Result = (RX_DATA >> 5) & 0xFF
+    *light_val = (u8)((*raw_data >> 5) & 0xFF);
+}

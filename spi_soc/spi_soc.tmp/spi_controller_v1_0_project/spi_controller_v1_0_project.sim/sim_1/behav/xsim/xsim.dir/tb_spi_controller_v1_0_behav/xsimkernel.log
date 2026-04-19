@@ -1,0 +1,4 @@
+Running: xsim.dir/tb_spi_controller_v1_0_behav/xsimk.exe -simmode gui -wdb tb_spi_controller_v1_0_behav.wdb -simrunnum 0 -socket 61738
+Design successfully loaded
+Design Loading Memory Usage: 9612 KB (Peak: 9612 KB)
+Design Loading CPU Usage: 15 ms

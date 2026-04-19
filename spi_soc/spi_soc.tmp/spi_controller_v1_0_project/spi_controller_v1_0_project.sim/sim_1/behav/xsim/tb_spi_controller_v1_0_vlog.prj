@@ -1,0 +1,16 @@
+# compile verilog/system verilog design source files
+verilog xil_defaultlib  \
+"../../../../../../../ip_repo/spi_controller_1_0/src/spi_clk_div.v" \
+"../../../../../../../ip_repo/spi_controller_1_0/hdl/spi_controller_v1_0.v" \
+"../../../../../../../ip_repo/spi_controller_1_0/hdl/spi_controller_v1_0_S00_AXI.v" \
+"../../../../../../../ip_repo/spi_controller_1_0/src/spi_cs_ctrl.v" \
+"../../../../../../../ip_repo/spi_controller_1_0/src/spi_fsm.v" \
+"../../../../../../../ip_repo/spi_controller_1_0/src/spi_master.v" \
+"../../../../../../../ip_repo/spi_controller_1_0/src/spi_shift_reg.v" \
+"../../../../../../../ip_repo/spi_controller_1_0/hdl/tb_spi_controller_v1_0.v" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

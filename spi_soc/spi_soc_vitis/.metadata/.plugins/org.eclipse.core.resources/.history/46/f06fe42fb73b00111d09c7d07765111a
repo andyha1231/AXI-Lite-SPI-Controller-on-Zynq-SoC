@@ -1,0 +1,67 @@
+#include <stdio.h>
+#include "xil_printf.h"
+#include "xparameters.h"
+#include "xil_io.h"
+#include "sleep.h"
+
+// --- Lab 6 Required Definitions ---
+#define SPI_CTRL_BASE    0x43C00000
+#define FPGA_REV_REG     0x00
+#define SW_RST_REG       0x04
+#define SPI_CTRL_REG     0x08
+#define SPI_STATUS_REG   0x0C
+#define SPI_TX_REG       0x10
+#define SPI_RX_REG       0x14
+#define SPI_CLK_DIV_REG  0x18
+
+// Helper Macros
+#define SPI_WriteReg(Offset, Data) Xil_Out32(SPI_CTRL_BASE + (Offset), (Data))
+#define SPI_ReadReg(Offset)        Xil_In32(SPI_CTRL_BASE + (Offset))
+
+// Function Prototypes
+void print_menu();
+void perform_single_read(u16 *raw_data, u8 *light_val);
+
+int main() {
+    char key_input;
+    u16 raw_rx;
+    u8 light_level;
+
+    // Command 5 variables
+    unsigned int new_div;
+    u32 actual_div;
+    u32 sclk_freq;
+
+    // Command 6 variables
+    u8 min_val, max_val;
+    u32 sum;
+
+    // Disable buffering for standard input so scanf/getchar works immediately
+    setvbuf(stdin, NULL, _IONBF, 0);
+
+    // Initial Menu Display
+    print_menu();
+
+    while (1) {
+        // Read character from serial terminal
+        key_input = inbyte();
+
+        switch (key_input) {
+            case '1': // Single SPI Read
+                xil_printf("\r\n--- Single SPI Read ---\r\n");
+                perform_single_read(&raw_rx, &light_level);
+                xil_printf("Raw 16-bit Data: 0x%04X\r\n", raw_rx);
+                xil_printf("8-bit Light Level: %d\r\n", light_level);
+                break;
+
+            case '2': // Enable SPI Controller
+                SPI_WriteReg(SPI_CTRL_REG, 0x02); // SPI_EN = 1
+                xil_printf("\r\nSPI Controller Enabled.\r\n");
+                break;
+
+            case '3': // Disable SPI Controller
+                SPI_WriteReg(SPI_CTRL_REG, 0x00); // SPI_EN = 0
+                xil_printf("\r\nSPI Controller Disabled.\r\n");
+                break;
+
+            case '4':

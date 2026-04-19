@@ -1,0 +1,25 @@
+16:08:55 **** Incremental Build of configuration Debug for project spi_ctrl_app ****
+make all 
+make --no-print-directory pre-build
+a9-linaro-pre-build-step
+' '
+make --no-print-directory main-build
+'Building file: ../src/main.c'
+'Invoking: ARM v7 gcc compiler'
+arm-none-eabi-gcc -Wall -O0 -g3 -c -fmessage-length=0 -MT"src/main.o" -mcpu=cortex-a9 -mfpu=vfpv3 -mfloat-abi=hard -IC:/Users/khuon/Desktop/ECE520/lab6/spi_soc/spi_soc_vitis/spi_ctrl_plat/export/spi_ctrl_plat/sw/spi_ctrl_plat/standalone_domain/bspinclude/include -MMD -MP -MF"src/main.d" -MT"src/main.o" -o "src/main.o" "../src/main.c"
+'Finished building: ../src/main.c'
+' '
+'Building target: spi_ctrl_app.elf'
+'Invoking: ARM v7 gcc linker'
+arm-none-eabi-gcc -mcpu=cortex-a9 -mfpu=vfpv3 -mfloat-abi=hard -Wl,-build-id=none -specs=Xilinx.spec -Wl,-T -Wl,../src/lscript.ld -LC:/Users/khuon/Desktop/ECE520/lab6/spi_soc/spi_soc_vitis/spi_ctrl_plat/export/spi_ctrl_plat/sw/spi_ctrl_plat/standalone_domain/bsplib/lib -o "spi_ctrl_app.elf"  ./src/main.o ./src/platform.o   -Wl,--start-group,-lxil,-lgcc,-lc,--end-group
+'Finished building target: spi_ctrl_app.elf'
+' '
+'Invoking: ARM v7 Print Size'
+arm-none-eabi-size spi_ctrl_app.elf  |tee "spi_ctrl_app.elf.size"
+   text	   data	    bss	    dec	    hex	filename
+  75975	   2552	  22640	 101167	  18b2f	spi_ctrl_app.elf
+'Finished building: spi_ctrl_app.elf.size'
+' '
+
+16:08:55 Build Finished (took 593ms)
+
